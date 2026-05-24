@@ -1,0 +1,650 @@
+import React, { useMemo, useState } from "react";
+import {
+  ArrowUpRight,
+  BarChart3,
+  Bell,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  CreditCard,
+  FileText,
+  HandCoins,
+  Home,
+  Landmark,
+  LayoutDashboard,
+  LockKeyhole,
+  Menu,
+  PieChart,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Users,
+  Vote,
+  Wallet,
+  X,
+} from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+const contributionData = [
+  { month: "Jan", amount: 420000 },
+  { month: "Feb", amount: 580000 },
+  { month: "Mar", amount: 740000 },
+  { month: "Apr", amount: 960000 },
+  { month: "May", amount: 1250000 },
+  { month: "Jun", amount: 1490000 },
+];
+
+const foundingAttendance = [
+  "Nyadah Nicholas Hamman",
+  "Duyiro Soba Felix",
+  "Gideon Chidebere Edward",
+  "Ayuba Kwasako Danburam",
+  "Hauwa Bako Tolba",
+  "Samaila Bitrus",
+  "Anthony Yambamungude",
+  "Bome Joab Pangara",
+  "Rifkatu Simon Lamiya",
+  "Yural Jimmy",
+  "Sadiq Hickson",
+  "Lucky Yila Sarki",
+  "Tanko John Dogari",
+  "Tina Saraki Kainu",
+  "Benedict Barnabas Malle",
+  "Jonathan Timothy Adamu",
+  "Micah Musa",
+  "Ibro Bala",
+  "Frank Esrom Tahula",
+];
+
+const members = foundingAttendance.map((name, index) => ({
+  name,
+  memberId: `ERA/2026/${String(index + 1).padStart(3, "0")}`,
+  type: "Founding Member",
+  status: "Attendance Captured",
+  savings: index % 3 === 0 ? "₦420,000" : index % 3 === 1 ? "₦250,000" : "₦180,000",
+  shares: index % 2 === 0 ? "₦250,000" : "₦100,000",
+}));
+
+const demoActivities = [
+  "19 founding member attendance records captured",
+  "₦50,000 monthly savings received from Gideon Edward",
+  "Loan request of ₦300,000 submitted by Aisha Mohammed",
+  "Voting opened for 2026 platform implementation budget",
+  "May financial summary generated for executive review",
+];
+
+const navItems = [
+  { key: "overview", label: "Demo Home", icon: LayoutDashboard },
+  { key: "member", label: "Member View", icon: Home },
+  { key: "admin", label: "Admin View", icon: ShieldCheck },
+  { key: "members", label: "Members", icon: Users },
+  { key: "contributions", label: "Contributions", icon: Wallet },
+  { key: "loans", label: "Loans & Welfare", icon: HandCoins },
+  { key: "governance", label: "Governance", icon: Vote },
+  { key: "reports", label: "Reports", icon: FileText },
+  { key: "roadmap", label: "Launch Roadmap", icon: Target },
+  { key: "bylaws", label: "Bye-Law Fit", icon: Landmark },
+];
+
+const OFFICIAL_LOGO = "data:image/png;base64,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";
+
+function money(value) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+function Logo({ compact = false, light = false }) {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[1.4rem] bg-white p-1 shadow-lg shadow-blue-900/20 ring-1 ring-white/40">
+        <img src={OFFICIAL_LOGO} alt="Everlasting Rock of Ages Multipurpose Cooperative Society logo" className="h-full w-full object-contain" />
+      </div>
+      {!compact && (
+        <div className="leading-tight">
+          <h1 className={`text-sm font-black uppercase tracking-tight ${light ? "text-white" : "text-blue-950"}`}>Everlasting Rock</h1>
+          <p className={`text-[11px] font-bold uppercase tracking-[0.22em] ${light ? "text-blue-100" : "text-blue-700"}`}>of Ages Co-operative</p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DemoBadge({ children, tone = "gold" }) {
+  const styles = tone === "dark" ? "bg-white/10 text-white ring-white/15" : "bg-blue-50 text-blue-800 ring-blue-100";
+  return (
+    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-black uppercase tracking-wide ring-1 ${styles}`}>
+      <Sparkles className="h-3.5 w-3.5" /> {children}
+    </span>
+  );
+}
+
+function StatCard({ icon: Icon, title, value, detail }) {
+  return (
+    <div className="group rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm shadow-slate-200/70 ring-1 ring-blue-950/5 backdrop-blur transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10">
+      <div className="mb-5 flex items-center justify-between">
+        <div className="rounded-2xl bg-gradient-to-br from-blue-50 to-slate-100 p-3 ring-1 ring-blue-100">
+          <Icon className="h-5 w-5 text-blue-800" />
+        </div>
+        <ArrowUpRight className="h-5 w-5 text-slate-300 transition group-hover:text-blue-600" />
+      </div>
+      <p className="text-sm font-black text-slate-500">{title}</p>
+      <h3 className="mt-1 text-2xl font-black tracking-tight text-blue-950">{value}</h3>
+      <p className="mt-2 text-sm leading-6 text-slate-500">{detail}</p>
+    </div>
+  );
+}
+
+function ModuleCard({ icon: Icon, title, description, status, action = "Open demo" }) {
+  return (
+    <div className="group rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm shadow-slate-200/70 ring-1 ring-blue-950/5 backdrop-blur transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-900/10">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-900 p-3 shadow-sm">
+          <Icon className="h-5 w-5 text-blue-300" />
+        </div>
+        <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 ring-1 ring-blue-100">{status}</span>
+      </div>
+      <h3 className="text-lg font-black tracking-tight text-blue-950">{title}</h3>
+      <p className="mt-2 text-sm leading-6 text-slate-600">{description}</p>
+      <button className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-blue-950 px-4 py-2 text-sm font-black text-white shadow-sm transition hover:bg-blue-700">
+        {action} <ChevronRight className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
+function Sidebar({ active, setActive, open, setOpen }) {
+  return (
+    <aside className={`fixed inset-y-0 left-0 z-40 w-80 border-r border-white/60 bg-white/85 p-5 shadow-xl shadow-blue-950/5 backdrop-blur-xl transition-transform duration-300 lg:static lg:translate-x-0 lg:shadow-none ${open ? "translate-x-0" : "-translate-x-full"}`}>
+      <div className="mb-8 flex items-center justify-between">
+        <Logo />
+        <button className="rounded-xl border border-slate-200 p-2 lg:hidden" onClick={() => setOpen(false)}>
+          <X className="h-5 w-5" />
+        </button>
+      </div>
+
+      <nav className="space-y-2">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = active === item.key;
+          return (
+            <button
+              key={item.key}
+              onClick={() => {
+                setActive(item.key);
+                setOpen(false);
+              }}
+              className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-black transition ${isActive ? "bg-gradient-to-r from-blue-950 to-slate-900 text-white shadow-lg shadow-blue-950/15" : "text-slate-600 hover:bg-blue-50 hover:text-blue-950"}`}
+            >
+              <Icon className={`h-5 w-5 ${isActive ? "text-blue-300" : "text-slate-500"}`} />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="mt-8 overflow-hidden rounded-[1.6rem] bg-gradient-to-br from-blue-950 via-slate-950 to-sky-950 p-4 text-white shadow-lg shadow-blue-950/10">
+        <div className="mb-3 flex items-center gap-2 text-sm font-black">
+          <LockKeyhole className="h-4 w-4 text-blue-300" /> Demo Rules
+        </div>
+        <p className="text-xs leading-5 text-white/75">
+          This branded demo uses sample member data to show the proposed experience, workflows and core platform modules before full development.
+        </p>
+      </div>
+    </aside>
+  );
+}
+
+function Header({ setOpen, role, setRole }) {
+  return (
+    <header className="sticky top-0 z-20 border-b border-white/60 bg-white/75 px-4 py-4 shadow-sm shadow-slate-200/50 backdrop-blur-xl lg:px-8">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <button className="rounded-xl border border-slate-200 bg-white p-2 lg:hidden" onClick={() => setOpen(true)}>
+            <Menu className="h-5 w-5" />
+          </button>
+          <div className="hidden md:block lg:hidden"><Logo compact /></div>
+          <div className="min-w-0">
+            <h2 className="truncate text-xl font-black tracking-tight text-blue-950">Everlasting Rock of Ages Multipurpose Cooperative Society Limited</h2>
+            <p className="truncate text-sm font-medium text-slate-500">Blue-themed branded demo environment for member services, cooperative finance and governance.</p>
+          </div>
+        </div>
+        <div className="hidden items-center gap-3 md:flex">
+          <div className="rounded-2xl border border-slate-200 bg-white p-1 shadow-sm">
+            <button onClick={() => setRole("member")} className={`rounded-xl px-4 py-2 text-sm font-black transition ${role === "member" ? "bg-blue-950 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Member</button>
+            <button onClick={() => setRole("admin")} className={`rounded-xl px-4 py-2 text-sm font-black transition ${role === "admin" ? "bg-blue-950 text-white" : "text-slate-600 hover:bg-slate-50"}`}>Executive</button>
+          </div>
+          <button className="relative rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+            <Bell className="h-5 w-5 text-slate-700" />
+            <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-blue-500 ring-2 ring-white" />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function Hero({ setActive }) {
+  return (
+    <section className="relative mb-6 overflow-hidden rounded-[2.2rem] bg-gradient-to-br from-blue-950 via-slate-950 to-sky-950 p-6 text-white shadow-2xl shadow-blue-950/15 lg:p-8">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_10%,rgba(59,130,246,0.35),transparent_28%),radial-gradient(circle_at_95%_20%,rgba(255,255,255,0.12),transparent_28%),linear-gradient(135deg,rgba(255,255,255,0.09)_0,transparent_35%)]" />
+      <div className="relative grid gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-center">
+        <div>
+          <Logo light />
+          <div className="mt-6"><DemoBadge tone="dark">Demo Ready Platform</DemoBadge></div>
+          <h1 className="mt-5 max-w-4xl text-3xl font-black leading-tight tracking-tight lg:text-5xl">
+            A blue-chip digital home for savings, welfare, loans and member governance.
+          </h1>
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-white/75 lg:text-base">
+            This demo is aligned with the consideration draft bye-laws: member onboarding, thrift savings, share capital, welfare and social impact support, responsible loans, digital records, voting, reporting, privacy, cybersecurity and licensed-partner financial rails.
+          </p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <button onClick={() => setActive("member")} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-400 px-5 py-3 text-sm font-black text-blue-950 shadow-lg shadow-blue-900/20 transition hover:bg-blue-300">
+              <PlayCircle className="h-5 w-5" /> Start Member Demo
+            </button>
+            <button onClick={() => setActive("admin")} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/10 px-5 py-3 text-sm font-black text-white ring-1 ring-white/15 transition hover:bg-white/15">
+              View Executive Dashboard <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+        <div className="rounded-[2rem] bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur">
+          <p className="text-sm font-black text-blue-100">Recommended Demo Flow</p>
+          <div className="mt-4 space-y-3 text-sm text-white/85">
+            {["Show member dashboard", "Show contribution ledger", "Show loan/welfare workflow", "Show executive approvals", "Show voting, reports and controls"].map((item, index) => (
+              <div key={item} className="flex items-center gap-3 rounded-2xl bg-white/10 p-3 ring-1 ring-white/10">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-300 text-xs font-black text-blue-950">{index + 1}</span>
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Overview({ setActive }) {
+  const total = useMemo(() => contributionData.reduce((sum, item) => sum + item.amount, 0), []);
+
+  return (
+    <div className="space-y-6">
+      <Hero setActive={setActive} />
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <StatCard icon={Users} title="Founding Attendance" value="19" detail="Captured from the founding member attendance list" />
+        <StatCard icon={Wallet} title="Demo Contributions" value={money(total)} detail="Entrance fees, thrift savings, shares and welfare" />
+        <StatCard icon={HandCoins} title="Credit Rule" value="3×" detail="Credit limit based on savings and paid-up shares" />
+        <StatCard icon={Vote} title="Open Resolutions" value="3" detail="One-member-one-vote governance workflow" />
+      </section>
+
+      <section className="grid gap-6 xl:grid-cols-3">
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm shadow-slate-200/70 ring-1 ring-blue-950/5 xl:col-span-2">
+          <div className="mb-5 flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-black tracking-tight text-blue-950">Demo Contribution Trend</h3>
+              <p className="text-sm text-slate-500">Sample member inflow over the first six months.</p>
+            </div>
+            <BarChart3 className="h-5 w-5 text-blue-700" />
+          </div>
+          <div className="h-72">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={contributionData}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="month" tickLine={false} axisLine={false} />
+                <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => `${value / 1000}k`} />
+                <Tooltip formatter={(value) => money(value)} cursor={{ fill: "rgba(37, 99, 235, 0.08)" }} />
+                <Bar dataKey="amount" radius={[12, 12, 0, 0]} fill="#2563eb" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm shadow-slate-200/70 ring-1 ring-blue-950/5">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Live Demo Activity</h3>
+          <div className="mt-5 space-y-4">
+            {demoActivities.map((activity) => (
+              <div key={activity} className="flex gap-3 rounded-2xl bg-gradient-to-r from-blue-50 to-white p-3">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+                <p className="text-sm leading-6 text-slate-600">{activity}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <ModuleCard icon={CreditCard} title="Payment Collection" status="MVP" description="Collect entrance fees, annual subscriptions, thrift savings, share capital, welfare contributions and loan repayments through controlled payment channels." />
+        <ModuleCard icon={Landmark} title="Co-op Ledger" status="Core" description="Transparent balances for minimum shareholding, monthly savings, deposits, welfare funds, loans, repayments and member statements." />
+        <ModuleCard icon={ShieldCheck} title="KYC & Controls" status="Bye-law Aligned" description="Member identity review, nominee records, beneficiary information, privacy consent, fraud prevention and audit logs." />
+        <ModuleCard icon={PieChart} title="Reports" status="Core" description="Annual accounts, committee reports, member statements, audit trail, loan portfolio and board packs for General Meeting review." />
+      </section>
+    </div>
+  );
+}
+
+function MemberView() {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-sm ring-1 ring-blue-950/5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <DemoBadge>Member Demo</DemoBadge>
+            <h2 className="mt-4 text-2xl font-black tracking-tight text-blue-950">Welcome, Gideon Chidebere Edward</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-600">Member ID: ERA/2026/003 • Founding Member • Attendance Captured • KYC Review Ready</p>
+          </div>
+          <button className="rounded-2xl bg-blue-950 px-5 py-3 text-sm font-black text-white transition hover:bg-blue-700">Download Statement</button>
+        </div>
+      </div>
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <StatCard icon={Wallet} title="Savings Balance" value="₦420,000" detail="Last payment: ₦50,000 on May 23, 2026" />
+        <StatCard icon={Landmark} title="Share Capital" value="₦250,000" detail="Founding member share subscription" />
+        <StatCard icon={HandCoins} title="Loan Eligibility" value="₦300,000" detail="Based on savings and member status" />
+        <StatCard icon={Vote} title="Pending Votes" value="2" detail="Resolutions awaiting your decision" />
+      </section>
+      <section className="grid gap-6 xl:grid-cols-3">
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5 xl:col-span-2">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Quick Member Actions</h3>
+          <div className="mt-5 grid gap-4 md:grid-cols-2">
+            {[[Wallet, "Make Contribution", "Pay monthly savings, shares, welfare or project contribution."], [HandCoins, "Request Loan", "Apply for a cooperative loan with repayment schedule."], [Vote, "Vote on Resolution", "Participate in transparent cooperative decisions."], [FileText, "View Records", "Download receipts, statements and meeting records."]].map(([Icon, title, desc]) => (
+              <button key={title} className="rounded-[1.5rem] bg-gradient-to-br from-slate-50 to-blue-50/50 p-5 text-left ring-1 ring-slate-100 transition hover:-translate-y-1 hover:shadow-lg">
+                <Icon className="h-6 w-6 text-blue-800" />
+                <h4 className="mt-4 text-base font-black text-blue-950">{title}</h4>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Member Notifications</h3>
+          <div className="mt-5 space-y-3 text-sm text-slate-600">
+            {['Your May savings contribution has been posted.', 'Voting closes in 2 days for the platform budget.', 'Annual General Meeting notice is available.'].map((item) => (
+              <p key={item} className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-100">{item}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function AdminView() {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-sm ring-1 ring-blue-950/5">
+        <DemoBadge>Executive Demo</DemoBadge>
+        <h2 className="mt-4 text-2xl font-black tracking-tight text-blue-950">Executive Control Centre</h2>
+        <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">For the President, Secretary, Treasurer, Credit Committee, Audit Committee and approved administrators.</p>
+      </div>
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <StatCard icon={Users} title="Pending Approvals" value="7" detail="Applications, KYC reviews and guarantor reviews" />
+        <StatCard icon={TrendingUp} title="This Month Inflow" value="₦1.49m" detail="Across all contribution categories" />
+        <StatCard icon={HandCoins} title="Loan Requests" value="5" detail="₦1.2m pending committee review" />
+        <StatCard icon={FileText} title="Reports Due" value="4" detail="Finance, audit, credit and welfare reports" />
+      </section>
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Approval Queue</h3>
+          <div className="mt-5 space-y-3">
+            {["Approve new member: Ruth Danjuma", "Review KYC document: Victor Oche", "Approve loan request: Aisha Mohammed", "Confirm payment evidence: Daniel Ade"].map((item) => (
+              <div key={item} className="flex items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-slate-50 to-blue-50/50 p-4 ring-1 ring-slate-100">
+                <p className="text-sm font-bold text-slate-700">{item}</p>
+                <button className="rounded-xl bg-blue-950 px-3 py-2 text-xs font-black text-white">Review</button>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Executive Controls</h3>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {["Approve Members", "Post Payment", "Create Resolution", "Generate Board Pack", "Review Loan", "Export Audit Trail"].map((item) => (
+              <button key={item} className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-left text-sm font-black text-slate-700 transition hover:border-blue-200 hover:bg-blue-50">
+                {item}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Members() {
+  return (
+    <div className="space-y-6">
+      <div className="rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-sm ring-1 ring-blue-950/5">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <DemoBadge>Founding Member Attendance</DemoBadge>
+            <h3 className="mt-3 text-2xl font-black tracking-tight text-blue-950">Attendance Register Captured</h3>
+            <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
+              These founding members can be used to seed the first digital member register, assign membership IDs, complete KYC, confirm share subscription and activate member dashboards.
+            </p>
+          </div>
+          <div className="rounded-2xl bg-gradient-to-br from-blue-950 to-slate-900 px-5 py-4 text-white shadow-lg shadow-blue-950/10">
+            <p className="text-xs font-black uppercase tracking-wide text-blue-200">Total Captured</p>
+            <p className="text-3xl font-black">{members.length}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+        <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h3 className="text-lg font-black tracking-tight text-blue-950">Digital Founding Member Register</h3>
+            <p className="text-sm text-slate-500">Attendance, member ID assignment, onboarding status and contribution sample balances.</p>
+          </div>
+          <button className="rounded-2xl bg-blue-950 px-5 py-3 text-sm font-black text-white transition hover:bg-blue-700">Export Attendance</button>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[920px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-slate-200 text-slate-500">
+                <th className="py-3 font-black">S/N</th>
+                <th className="py-3 font-black">Founding Member</th>
+                <th className="py-3 font-black">Member ID</th>
+                <th className="py-3 font-black">Category</th>
+                <th className="py-3 font-black">Onboarding Status</th>
+                <th className="py-3 font-black">Sample Savings</th>
+                <th className="py-3 font-black">Sample Shares</th>
+                <th className="py-3 font-black">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {members.map((member, index) => (
+                <tr key={member.name} className="border-b border-slate-100">
+                  <td className="py-4 font-bold text-slate-500">{index + 1}</td>
+                  <td className="py-4 font-black text-blue-950">{member.name}</td>
+                  <td className="py-4 text-slate-600">{member.memberId}</td>
+                  <td className="py-4 text-slate-600">{member.type}</td>
+                  <td className="py-4"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 ring-1 ring-blue-100">{member.status}</span></td>
+                  <td className="py-4 text-slate-600">{member.savings}</td>
+                  <td className="py-4 text-slate-600">{member.shares}</td>
+                  <td className="py-4"><button className="font-black text-blue-950">Open Profile</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Contributions() {
+  return (
+    <div className="grid gap-6 xl:grid-cols-3">
+      <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5 xl:col-span-2">
+        <DemoBadge>Demo Payment Categories</DemoBadge><h3 className="mt-3 text-lg font-black tracking-tight text-blue-950">Contribution Ledger</h3>
+        <div className="mt-5 grid gap-4 md:grid-cols-2">
+          {[["Registration Fee", "One-time membership onboarding payment", "₦2,500,000"], ["Share Capital", "Member ownership contribution", "₦8,750,000"], ["Monthly Savings", "Recurring member savings", "₦14,900,000"], ["Welfare Fund", "Emergency and mutual support pool", "₦3,200,000"]].map(([title, desc, value]) => (
+            <div key={title} className="rounded-[1.5rem] bg-gradient-to-br from-slate-50 to-blue-50/60 p-5 ring-1 ring-slate-100"><p className="text-sm font-black text-slate-500">{title}</p><h4 className="mt-1 text-2xl font-black text-blue-950">{value}</h4><p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>
+          ))}
+        </div>
+      </div>
+      <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+        <h3 className="text-lg font-black tracking-tight text-blue-950">Demo Payment Workflow</h3>
+        <div className="mt-5 space-y-4 text-sm text-slate-600">{["Member selects payment category.", "System generates reference or virtual account.", "Licensed partner confirms transaction.", "Ledger updates member balance.", "Receipt and statement become available."].map((step, i) => <p key={step} className="rounded-2xl bg-slate-50 p-3"><b className="text-blue-800">{i + 1}.</b> {step}</p>)}</div>
+      </div>
+    </div>
+  );
+}
+
+function Loans() {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      <ModuleCard icon={HandCoins} title="Loan Application Demo" status="Manual Approval" description="Members apply for loans, upload supporting documents, select guarantors and view repayment schedules. Credit committee reviews before disbursement." action="Apply as member" />
+      <ModuleCard icon={Wallet} title="Welfare Support Demo" status="Controlled Fund" description="Members can request emergency welfare support subject to cooperative rules, approval limits and audit trail." action="Request welfare" />
+      <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5 lg:col-span-2"><h3 className="text-lg font-black tracking-tight text-blue-950">Loan Controls to Show During Demo</h3><div className="mt-4 grid gap-4 md:grid-cols-3">{["Savings-based eligibility", "Guarantor approval", "Credit committee review", "Repayment calendar", "Penalty tracking", "Board-level exception approval"].map((item) => <div key={item} className="rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 p-4 text-sm font-black text-slate-700 ring-1 ring-slate-100">{item}</div>)}</div></div>
+    </div>
+  );
+}
+
+function Governance() {
+  return (
+    <div className="grid gap-6 xl:grid-cols-2">
+      <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5"><DemoBadge>Voting Demo</DemoBadge><h3 className="mt-3 text-lg font-black tracking-tight text-blue-950">Active Resolution</h3><p className="mt-2 text-sm leading-6 text-slate-600">Approval of 2026 digital cooperative platform budget and phased implementation plan.</p><div className="mt-5 grid gap-3 sm:grid-cols-3"><button className="rounded-2xl bg-blue-950 px-5 py-3 text-sm font-black text-white">Vote Yes</button><button className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700">Vote No</button><button className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700">Abstain</button></div></div>
+      <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5"><h3 className="text-lg font-black tracking-tight text-blue-950">Governance Records</h3><div className="mt-5 space-y-3 text-sm text-slate-600">{["Meeting notices and attendance register", "Board and committee resolutions", "Member voting history", "Approved minutes and downloadable records", "Election and AGM records"].map((item) => <p key={item} className="rounded-2xl bg-slate-50 p-3">• {item}</p>)}</div></div>
+    </div>
+  );
+}
+
+function Reports() {
+  return (
+    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {[["Member Statement", "Download individual balances, payments and loan obligations."], ["Monthly Financial Summary", "Income, outflow, receivables and fund balances."], ["Loan Portfolio Report", "Exposure, repayments, defaults and committee decisions."], ["Welfare Fund Report", "Claims, approvals, beneficiaries and balances."], ["Audit Trail", "Admin actions, approvals, edits and transaction history."], ["Board Pack", "Executive summary for meetings and decision-making."]].map(([title, desc]) => (
+        <div key={title} className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5"><FileText className="h-6 w-6 text-blue-700" /><h3 className="mt-4 text-lg font-black tracking-tight text-blue-950">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p><button className="mt-5 rounded-2xl bg-blue-950 px-4 py-2 text-sm font-black text-white transition hover:bg-blue-700">Generate Demo</button></div>
+      ))}
+    </div>
+  );
+}
+
+function ByeLawFit() {
+  const objects = [
+    ["Member Onboarding", "Digital application, membership number, nominee/beneficiary record, KYC review and General Meeting confirmation workflow."],
+    ["Savings & Shares", "Entrance fee, annual subscription, minimum shareholding, monthly thrift savings, special savings and fixed deposits tracked in member ledger."],
+    ["Loans & Credit", "Loan purpose, three-times savings/share credit limit, surety workflow, repayment schedule, default monitoring and recovery register."],
+    ["Welfare & Social Impact", "Bereavement, medical support, scholarships, emergency relief and approved community-benefit projects."],
+    ["Digital Platform", "Member registration, savings records, loan applications, repayments, receipts, statements, voting, notices, complaints and reports."],
+    ["Regulatory Boundary", "The Society stays cooperative-led and uses licensed partners for banking, payment, insurance, investment or public lending services."],
+  ];
+
+  const committees = [
+    "Loan Committee",
+    "Welfare & Social Impact Committee",
+    "Finance & Audit Committee",
+    "Technology & Fintech Committee",
+    "Risk & Compliance Committee",
+    "Education & Member Development Committee",
+  ];
+
+  const controls = [
+    "Role-based administrator access",
+    "Multi-factor authentication for sensitive roles",
+    "Audit logs for approvals, reversals and balance changes",
+    "Monthly bank/platform/ledger reconciliation",
+    "Privacy notice and member consent records",
+    "Backup, disaster recovery and incident register",
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="rounded-[2rem] border border-white/70 bg-white/90 p-6 shadow-sm ring-1 ring-blue-950/5">
+        <DemoBadge>Bye-law Aligned Demo</DemoBadge>
+        <h2 className="mt-4 text-2xl font-black tracking-tight text-blue-950">Built from the Society’s Consideration Draft Bye-Laws</h2>
+        <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-600">
+          The demo has been shaped around the Society’s stated purpose: cooperative fintech, thrift, credit, welfare, entrepreneurship, social impact, transparent governance and responsible digital platform operations.
+        </p>
+      </div>
+
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {objects.map(([title, desc]) => (
+          <div key={title} className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+            <div className="mb-4 rounded-2xl bg-gradient-to-br from-blue-950 to-slate-900 p-3 w-fit">
+              <CheckCircle2 className="h-5 w-5 text-blue-300" />
+            </div>
+            <h3 className="text-lg font-black tracking-tight text-blue-950">{title}</h3>
+            <p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p>
+          </div>
+        ))}
+      </section>
+
+      <section className="grid gap-6 xl:grid-cols-2">
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Standing Committees Reflected in the Demo</h3>
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {committees.map((item) => (
+              <div key={item} className="rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/60 p-4 text-sm font-black text-slate-700 ring-1 ring-slate-100">{item}</div>
+            ))}
+          </div>
+        </div>
+        <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5">
+          <h3 className="text-lg font-black tracking-tight text-blue-950">Minimum Digital Controls</h3>
+          <div className="mt-5 space-y-3">
+            {controls.map((item) => (
+              <div key={item} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-3 text-sm font-bold text-slate-700 ring-1 ring-slate-100">
+                <ShieldCheck className="h-4 w-4 text-blue-700" /> {item}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Roadmap() {
+  const steps = [["Week 1", "Finalize demo requirements", "Confirm member categories, contribution types, approval levels and reporting needs."], ["Week 2", "Build clickable MVP", "Convert demo into working web app with database, authentication and admin controls."], ["Week 3", "Integrate payment partner", "Connect to licensed payment gateway or virtual account provider for collections."], ["Week 4", "Pilot with founding members", "Onboard first members, test payments, issue statements and collect feedback."], ["Month 2", "Launch cooperative operations", "Run first full contribution cycle, reports, voting and loan/welfare workflow."]];
+  return (
+    <div className="rounded-[1.7rem] border border-white/70 bg-white/90 p-5 shadow-sm ring-1 ring-blue-950/5"><DemoBadge>Implementation Roadmap</DemoBadge><h3 className="mt-3 text-lg font-black tracking-tight text-blue-950">From Demo to Live Platform</h3><div className="mt-6 space-y-4">{steps.map(([period, title, desc]) => <div key={period} className="grid gap-3 rounded-[1.5rem] bg-gradient-to-r from-slate-50 to-blue-50/60 p-5 ring-1 ring-slate-100 md:grid-cols-[120px_1fr]"><div className="flex items-center gap-2 text-sm font-black text-blue-800"><CalendarDays className="h-4 w-4" /> {period}</div><div><h4 className="font-black text-blue-950">{title}</h4><p className="mt-1 text-sm leading-6 text-slate-600">{desc}</p></div></div>)}</div></div>
+  );
+}
+
+function RenderSection({ active, setActive }) {
+  if (active === "member") return <MemberView />;
+  if (active === "admin") return <AdminView />;
+  if (active === "members") return <Members />;
+  if (active === "contributions") return <Contributions />;
+  if (active === "loans") return <Loans />;
+  if (active === "governance") return <Governance />;
+  if (active === "reports") return <Reports />;
+  if (active === "roadmap") return <Roadmap />;
+  if (active === "bylaws") return <ByeLawFit />;
+  return <Overview setActive={setActive} />;
+}
+
+export default function EverlastingRockCoopDemoPlatform() {
+  const [active, setActive] = useState("overview");
+  const [open, setOpen] = useState(false);
+  const [role, setRole] = useState("member");
+
+  return (
+    <div className="min-h-screen bg-[radial-gradient(circle_at_20%_0%,rgba(37,99,235,0.20),transparent_32%),linear-gradient(135deg,#eff6ff_0%,#f8fafc_40%,#e0f2fe_100%)] text-slate-900">
+      <div className="flex min-h-screen">
+        <Sidebar active={active} setActive={setActive} open={open} setOpen={setOpen} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Header setOpen={setOpen} role={role} setRole={setRole} />
+          <main className="flex-1 p-4 lg:p-8">
+            <div className="mb-4 flex flex-col gap-3 rounded-[1.5rem] border border-blue-200 bg-blue-50/90 p-4 text-sm text-blue-950 shadow-sm ring-1 ring-white/60 lg:flex-row lg:items-center lg:justify-between">
+              <div className="font-bold">Demo Mode: figures, names and workflows are sample data for presentation and stakeholder alignment.</div>
+              <button onClick={() => setActive(role === "member" ? "member" : "admin")} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-900 px-4 py-2 text-xs font-black uppercase tracking-wide text-white transition hover:bg-blue-950">
+                Continue as {role === "member" ? "Member" : "Executive"} <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+            <RenderSection active={active} setActive={setActive} />
+          </main>
+        </div>
+      </div>
+    </div>
+  );
+}
